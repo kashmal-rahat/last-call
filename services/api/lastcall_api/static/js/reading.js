@@ -126,7 +126,7 @@ export async function handleInspect() {
   if (readingShown) revealReading(scrollYAtStart);
 }
 
-// Takes the judge to the new reading by focusing its heading (the usual pattern after new content:
+// Takes the visitor to the new reading by focusing its heading (the usual pattern after new content:
 // keyboard and screen-reader users land there too). Left alone if they scrolled elsewhere while waiting.
 function revealReading(scrollYAtStart) {
   if (Math.abs(window.scrollY - scrollYAtStart) > 40) return;

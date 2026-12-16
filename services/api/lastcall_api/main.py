@@ -1,4 +1,4 @@
-"""Last Call api service: the judge demo page and the Inspector, Ladder, Scout and call handoff.
+"""Last Call api service: the demo page and the Inspector, Ladder, Scout and call handoff.
 
 Routes live in `lastcall_api.routes` (one module per area); shared request helpers in
 `lastcall_api.deps`. This module only assembles the app.
@@ -43,7 +43,7 @@ app = FastAPI(title="Last Call API", version=VERSION, lifespan=lifespan)
 
 @app.middleware("http")
 async def no_cache_for_the_page(request: Request, call_next):
-    """The page and its scripts are revalidated on every load, so a deploy reaches judges at once."""
+    """The page and its scripts are revalidated on every load, so a deploy reaches visitors at once."""
     response = await call_next(request)
     if request.url.path == "/demo" or request.url.path.startswith("/static/"):
         response.headers["Cache-Control"] = "no-cache"

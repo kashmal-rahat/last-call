@@ -1,6 +1,6 @@
 """Last Call voice service: the Negotiator agent on a live audio connection.
 
-- `/ws/call`: the judge's browser call (the demo page opens it with a single-use call token).
+- `/ws/call`: the visitor's browser call (the demo page opens it with a single-use call token).
 - `/phone/stream`: the phone demo's Twilio Media Stream (Module 9, D61), off unless switched on.
 """
 

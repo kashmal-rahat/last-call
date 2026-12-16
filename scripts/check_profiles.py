@@ -422,7 +422,7 @@ async def check_profiles_flow(
 
 def main():
     parser = argparse.ArgumentParser(description="Check produce profiles consistency and cost.")
-    parser.add_argument("--output-md", type=str, default="plans/module-3/results/profiles.md")
+    parser.add_argument("--output-md", type=str, default="results/profiles.md")
     args = parser.parse_args()
 
     repo_root = Path(__file__).parent.parent

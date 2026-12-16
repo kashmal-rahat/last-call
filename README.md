@@ -10,14 +10,11 @@ charities and dairy farms would happily take. Last Call reads the shelf from a p
 what each item should become (discount, bulk sale, donation, animal feed or compost) and at what
 price, finds nearby buyers on Google Maps, and calls them in Urdu to negotiate and close the deal.
 
-Built by team Kayrox for the Google Cloud AI Builder Cup 2026 (Retail & Commerce: Intelligent
-Customer and Business Experiences).
-
 **Demo video (3 minutes):** https://youtu.be/Z1CFfsC7fr8
 
 **Live demo:** deployed on Cloud Run, where you play the buyer in a real voice conversation with the
-AI in the browser. It is behind an access code; judging has ended and the code has been changed, so
-open an issue on this repo if you would like to try it. The services scale to zero when idle, so the first page load
+AI in the browser. It is behind an access code, so open an issue on this repo if you would like to
+try it. The services scale to zero when idle, so the first page load
 takes a few seconds.
 
 ![Last Call flow](docs/last-call-flow.png)
@@ -80,7 +77,7 @@ demo they appear on the page.
 - **The floor price is never given to the model.** The agent negotiates from a price ladder its tools
   release step by step; the floor exists only in code and in the call record.
 - **Role-play never touches real businesses' records** (D55). Buyers are real nearby businesses, but a
-  judge's "don't call me again" or a demo deal is not written against them. Phone numbers are masked
+  visitor's "don't call me again" or a demo deal is not written against them. Phone numbers are masked
   everywhere, in API responses, call records and logs, and demo call records expire after 24 h.
 - **Shelf photos are deleted after a day** (a bucket rule at one day, with no soft-delete copy;
   Cloud Storage removes them shortly after), and served only as signed, 1-hour links to a crop of one item (D62).
@@ -90,13 +87,13 @@ demo they appear on the page.
   through a separate add-on, switched on with a Terraform variable (D61). The number lives only in
   Secret Manager, so it can ring nothing else.
 
-Every decision, with its reason, is in the decision log: [`plans/README.md`](plans/README.md) (D1–D80).
+Every decision, with its reason, is in the decision log: [`docs/decisions.md`](docs/decisions.md) (D1–D80).
 The full design is in [`docs/last-call-architecture.md`](docs/last-call-architecture.md).
 
 ## Results
 
-Measured on the live services (Cloud Logging, 8–18 Oct 2026) and in the repo's evaluation runs
-(`plans/module-1`, `module-2` and `module-3`).
+Measured on the live services (Cloud Logging, 8–18 Oct 2026) and with the repo's evaluation scripts
+(`scripts/`; the simulated calls are saved in `data/sim_runs/`).
 
 | Area | Result |
 |---|---|
@@ -114,7 +111,7 @@ Measured on the live services (Cloud Logging, 8–18 Oct 2026) and in the repo's
 
 | Part | Stack |
 |---|---|
-| `services/api` | FastAPI on Cloud Run: the judge page, Inspector, Ladder, Scout and the call handoff |
+| `services/api` | FastAPI on Cloud Run: the demo page, Inspector, Ladder, Scout and the call handoff |
 | `services/voice` | FastAPI and Google ADK on Cloud Run: the Negotiator on a live audio WebSocket (browser, or Twilio for the phone demo) |
 | `shared` | Pydantic domain models, the store (Firestore and in-memory), settings, identifiers, signing, logging with phone masking |
 | `infra/terraform` | Cloud Run, Firestore with TTLs, Secret Manager, Cloud Storage, service accounts, a billing guard |
@@ -128,14 +125,14 @@ services/api/lastcall_api/
   inspector/ ladder/ scout/ orchestration/
   item_photos.py     signed item crops (D62)
   phone_demo.py      Twilio phone demo (D61, off by default)
-  static/            the judge page: plain ES modules, no build step
+  static/            the demo page: plain ES modules, no build step
 services/voice/lastcall_voice/
   live_session.py    the call: audio in and out, transcript, finalising the result
   negotiator/        agent, prompt, tools, pricing, price guard
   phone/             Twilio Media Stream bridge
 shared/lastcall_shared/   models, store, config, clock, ids, signing, twilio
 scripts/             operations, evaluations and early probes (see scripts/README.md)
-plans/               module plans, reviews, results and the decision log
+docs/                architecture, decision log, diagrams and screenshots
 ```
 
 ## Running it
@@ -172,8 +169,8 @@ CI runs lint, the tests and `terraform validate` on every push. It never deploys
 
 ## Status
 
-Built and deployed: all four agents, the call handoff and the judge page (Modules 0–4, 6, 8),
-the phone demo, and WhatsApp photos and confirmations (Module 9, D61–D62).
+Built and deployed: all four agents, the call handoff and the demo page,
+the phone demo, and WhatsApp photos and confirmations (D61–D62).
 
 Designed but not built for the prototype: automatic calling through Cloud Tasks with calling
 hours, calls to real buyers from the mart's own number, delivery follow-up, and the manager

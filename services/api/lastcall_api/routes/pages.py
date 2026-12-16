@@ -1,4 +1,4 @@
-"""Health, the judge page, and the page's static lookups (sample photos, branches)."""
+"""Health, the demo page, and the page's static lookups (sample photos, branches)."""
 
 import json
 import logging
@@ -27,7 +27,7 @@ async def healthz() -> dict:
 
 @router.get("/demo")
 async def get_demo_page() -> FileResponse:
-    """The judge demo page."""
+    """The demo page."""
     html_path = STATIC_DIR / "index.html"
     if not html_path.exists():
         raise HTTPException(status_code=404, detail="Demo page not found")

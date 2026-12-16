@@ -141,7 +141,7 @@ function selectSample(idx) {
     .catch(err => console.warn('selectSample blob fetch', err));
 }
 
-// Called when the judge picks a file: it becomes the selected photo.
+// Called when the visitor picks a file: it becomes the selected photo.
 export function showUploadedPhoto(file) {
   state.activeSampleBlob = null;
   state.activeSampleUrl = null;

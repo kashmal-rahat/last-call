@@ -948,7 +948,7 @@ class ScoutCandidate(BaseModel):
         return d
 
 
-class ScreenedOut(BaseModel):  # shown to judges: what Gemini excluded and why
+class ScreenedOut(BaseModel):  # shown on the demo page: what Gemini excluded and why
     name: str  # sanitised
     buyer_type: BuyerType  # the type it was searched as
     distance_km: float

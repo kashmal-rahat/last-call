@@ -7,7 +7,7 @@ Runs 5 live runs (<= 7 Places requests total):
 4. Contrast 1: Overripe banana (bulk sale: juice_shop, bakery) @ Gulberg (commercial) -> 2 Places calls
 5. Contrast 2: Cattle-safe produce (animal feed: dairy_farm) @ Bahria Town (suburban) -> 1 Places call
 
-Writes results to plans/module-4/results/scout-check.md.
+Writes results to results/scout-check.md.
 ZERO phone numbers written!
 """
 
@@ -31,7 +31,7 @@ from lastcall_shared.models import (
 from lastcall_shared.store import InMemoryStore
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-RESULTS_FILE = REPO_ROOT / "plans/module-4/results/scout-check.md"
+RESULTS_FILE = REPO_ROOT / "results/scout-check.md"
 RULES_FILE = REPO_ROOT / "shared/lastcall_shared/marts/demo_mart.json"
 
 
@@ -353,6 +353,7 @@ async def main() -> None:
         ]
     )
 
+    RESULTS_FILE.parent.mkdir(parents=True, exist_ok=True)
     RESULTS_FILE.write_text("\n".join(md), encoding="utf-8")
     print(f"\nWrote full report to {RESULTS_FILE}")
 

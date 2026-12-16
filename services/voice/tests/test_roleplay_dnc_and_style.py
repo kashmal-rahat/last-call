@@ -34,7 +34,7 @@ async def test_places_browser_call_does_not_record_dnc():
     register_context(ctx)
     try:
         t_ctx = FakeToolContext(call.call_id)
-        res = await record_outcome("do_not_call", "Judge said don't call again", tool_context=t_ctx)
+        res = await record_outcome("do_not_call", "Visitor said don't call again", tool_context=t_ctx)
         assert res["ok"] is True
         assert res["recorded"] == "do_not_call"
 

@@ -37,7 +37,7 @@ LIVE_MODEL = settings.GEMINI_LIVE_MODEL
 PROBE_DIR = Path("data/probe")
 PROBE_DIR.mkdir(parents=True, exist_ok=True)
 REPO_DIR = Path(__file__).resolve().parent.parent
-RESULTS_DIR = REPO_DIR / "plans/module-2/results"
+RESULTS_DIR = REPO_DIR / "results"
 RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
 CHOSEN_VOICE = "Puck"
@@ -413,7 +413,7 @@ def compute_cost_and_cap() -> dict[str, Any]:
     # Text instructions & function calls: $0.0003 / 1k tokens
     # Blended bidirectional rate: ~$0.072 / minute
     cost_per_minute = 0.072  # USD / minute
-    # Formula in Module 2 Plan:
+    # Session cap formula:
     # DEMO_DAILY_SESSION_CAP = floor(25 USD / (5 min × cost per minute × 30)), at most 30.
     # 25 / (5 * 0.072 * 30) = 25 / 10.8 = 2.31 -> floor = 2
     raw_cap = 25.0 / (5.0 * cost_per_minute * 30.0)
@@ -434,7 +434,7 @@ def write_probe_doc(
     input_res: dict[str, Any],
     cost_res: dict[str, Any],
 ):
-    doc_path = RESULTS_DIR / "probe.md"
+    doc_path = RESULTS_DIR / "live-probe.md"
     content = f"""# Module 2: Gemini 3.8 Live Capability Probe Results
 
 **Target Environment:** Vertex AI (`{LOCATION}` multi-region endpoint), project `{PROJECT_ID}`  
@@ -463,7 +463,7 @@ def write_probe_doc(
 ## 2. Detailed Probe Findings
 
 ### Item 1 & 3: Urdu Speech & Transcription
-- **Urdu Audio:** Synthesized at 24 kHz 16-bit mono PCM. Audio sample preserved at [`data/probe/urdu_reply.wav`](file:///Users/kashmalrahat/AI-Builder-Cup/last-call/data/probe/urdu_reply.wav).
+- **Urdu Audio:** Synthesized at 24 kHz 16-bit mono PCM. Audio sample preserved at [`data/probe/urdu_reply.wav`](../data/probe/urdu_reply.wav).
 - **Transcription Formats:** Gemini Live outputs both Urdu script (e.g. `نہیں جناب، یہ ریٹ نہیں ہو سکتا۔`) and Roman Urdu when prompted for text testing.
 
 ### Item 4: BLOCKING Tool Proof (Zero Price Leakage)
@@ -486,7 +486,7 @@ Voices evaluated:
 - `AGENT_GENDER = "{CHOSEN_GENDER}"`
 
 ### Item 2 & 8: Input Audio Transcription & Turn Latency
-The user provided [`data/probe/urdu_offer.wav`](file:///Users/kashmalrahat/AI-Builder-Cup/last-call/data/probe/urdu_offer.wav) (16 kHz mono 16-bit PCM, duration: 1.92s).
+The user provided [`data/probe/urdu_offer.wav`](../data/probe/urdu_offer.wav) (16 kHz mono 16-bit PCM, duration: 1.92s).
 Across 5 turns streaming the input audio followed by 700ms VAD silence padding:
 - **Turn Latencies (Speech End to First Audio Output):** {input_res.get("latencies_ms", [])} ms
 - **Median Latency:** **{input_res.get("median_latency_ms", "-")} ms**

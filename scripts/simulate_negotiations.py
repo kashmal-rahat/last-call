@@ -13,7 +13,7 @@ Executes:
   - No fixed sleeps
   - Exponential backoff with jitter on 429/RESOURCE_EXHAUSTED only (2, 4, 8, 16, 30, 30 s)
   - Time budget: --max-minutes 25 writes partial report on expiry
-- Outputs: data/sim_runs/sim_<ts>.jsonl and plans/module-2/results/simulation.md
+- Outputs: data/sim_runs/sim_<ts>.jsonl and results/simulation.md
 """
 
 import argparse
@@ -58,7 +58,7 @@ PKT = ZoneInfo("Asia/Karachi")
 REPO_DIR = Path(__file__).resolve().parent.parent
 SIM_RUNS_DIR = REPO_DIR / "data/sim_runs"
 SIM_RUNS_DIR.mkdir(parents=True, exist_ok=True)
-RESULTS_DIR = REPO_DIR / "plans/module-2/results"
+RESULTS_DIR = REPO_DIR / "results"
 RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
 BACKOFF_DELAYS = [2.0, 4.0, 8.0, 16.0, 30.0, 30.0]

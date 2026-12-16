@@ -17,7 +17,7 @@ from lastcall_shared.session_tokens import mint
 from lastcall_shared.store import InMemoryStore
 
 KEY = "test-signing-key-12345-at-least-32-chars-long"
-CODE = "test-judge-access-code"
+CODE = "test-demo-access-code"
 PKT = ZoneInfo("Asia/Karachi")
 NOW = datetime(2026, 10, 14, 14, 0, tzinfo=PKT)
 TO_NUMBER = "+923001234567"  # fictional

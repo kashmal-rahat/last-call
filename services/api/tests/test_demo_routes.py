@@ -30,7 +30,7 @@ from lastcall_shared.session_tokens import verify
 from lastcall_shared.store import InMemoryStore
 
 KEY = "test-signing-key-12345-at-least-32-chars-long"
-CODE = "test-judge-access-code"
+CODE = "test-demo-access-code"
 PKT = ZoneInfo("Asia/Karachi")
 
 
@@ -451,7 +451,7 @@ async def test_second_call_offers_rank_2(setup_api_test):
 
 # --- D74: the call runs on the mart's time set by Time of day ------------------------------
 
-REAL_2AM = datetime(2026, 10, 16, 2, 0, tzinfo=PKT)  # a judge in another time zone: night in Lahore
+REAL_2AM = datetime(2026, 10, 16, 2, 0, tzinfo=PKT)  # a visitor in another time zone: night in Lahore
 EVENING = 17 * 3600  # "4 h left": the mart at 19:00 that day
 
 

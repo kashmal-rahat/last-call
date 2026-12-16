@@ -2,7 +2,7 @@
 """Evaluation runner for Freshness Inspector (Step 6).
 
 Evaluates model against ground-truth labels in data/shelf_photos/labels.csv
-and outputs results to data/inspector_runs/<timestamp>.jsonl and plans/module-1/results/eval.md.
+and outputs results to data/inspector_runs/<timestamp>.jsonl and results/eval.md.
 """
 
 import argparse
@@ -82,7 +82,7 @@ async def run_evaluation(
     labels_csv: Path = REPO_DIR / "data/shelf_photos/labels.csv",
     photos_dir: Path = REPO_DIR / "data/shelf_photos",
     runs_dir: Path = REPO_DIR / "data/inspector_runs",
-    results_dir: Path = REPO_DIR / "plans/module-1/results",
+    results_dir: Path = REPO_DIR / "results",
     split: str = "test",
     runs: int = 2,
     only: str | None = None,

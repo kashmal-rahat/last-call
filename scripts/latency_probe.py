@@ -3,7 +3,7 @@
 
 Sends smoke3.png 12 times sequentially, single pass, thinking low, no zoom,
 calling _call directly with a 60s timeout and no retries.
-Computes min, p50, p90, max and writes plans/module-1/results/latency.md.
+Computes min, p50, p90, max and writes results/latency.md.
 """
 
 import asyncio
@@ -175,7 +175,7 @@ def main() -> None:
         sys.exit(1)
 
     result = asyncio.run(run_latency_probe(photo_path, iterations=12))
-    out_file = REPO_DIR / "plans/module-1/results/latency.md"
+    out_file = REPO_DIR / "results/latency.md"
     write_latency_report(result, out_file)
 
 

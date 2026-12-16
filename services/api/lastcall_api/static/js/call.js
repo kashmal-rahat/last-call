@@ -299,7 +299,7 @@ export async function startCallForItem(itemKey, buyerId) {
     connectWebSocket(data.ws_url, data.token);
 
   } catch (err) {
-    if (call.hungUp) return endCallBeforeConnect(call);  // the judge ended it; a refused microphone isn't an error then
+    if (call.hungUp) return endCallBeforeConnect(call);  // the visitor ended it; a refused microphone isn't an error then
     state.scoutErrorsMap[itemKey] = err.message;
     showToast(err.message, 'error');
     setStatus('Ready');

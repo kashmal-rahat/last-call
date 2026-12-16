@@ -7,7 +7,7 @@ Runs at most 7 live requests:
 - juice_shop at Gulberg
 
 Measures counts, phone presence, distance, open_now status, business status,
-and writes plans/module-4/results/probe.md (NEVER raw phone numbers).
+and writes results/places-probe.md (NEVER raw phone numbers).
 """
 
 import asyncio
@@ -224,7 +224,7 @@ async def main():
             )
         lines.append("")
 
-    report_path = REPO_DIR / "plans/module-4/results/probe.md"
+    report_path = REPO_DIR / "results/places-probe.md"
     report_path.parent.mkdir(parents=True, exist_ok=True)
     report_path.write_text("\n".join(lines))
     print(f"\nReport written to: {report_path}")

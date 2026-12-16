@@ -35,13 +35,13 @@ variable "google_cloud_location" {
 }
 
 variable "api_min_instances" {
-  description = "Minimum instances for the api service (0 for dev, 1 for judging window: no cold start on the first page load)"
+  description = "Minimum instances for the api service (0 to scale to zero, 1 to avoid a cold start on the first page load)"
   type        = number
   default     = 0
 }
 
 variable "voice_min_instances" {
-  description = "Minimum instances for voice service (0 for dev, 1 for judging window)"
+  description = "Minimum instances for voice service (0 to scale to zero, 1 to keep a warm instance)"
   type        = number
   default     = 0
 }
@@ -74,13 +74,13 @@ variable "dev_allowed_origins" {
 
 
 variable "phone_demo_enabled" {
-  description = "Phone demo (Module 9, D61): Twilio rings the presenter's own SIM for the demo video. Keep false for judging; the phone-demo-config secret needs a version before setting true."
+  description = "Phone demo (Module 9, D61): Twilio rings the presenter's own SIM for the demo video. Keep false for the public demo; the phone-demo-config secret needs a version before setting true."
   type        = bool
   default     = false
 }
 
 variable "inspector_reading_cache" {
-  description = "Inspector reading cache (D45, D63): the same photo returns its stored reading. Set false only to re-test photos; keep true for judging."
+  description = "Inspector reading cache (D45, D63): the same photo returns its stored reading. Set false only to re-test photos; keep true for the public demo."
   type        = bool
   default     = true
 }

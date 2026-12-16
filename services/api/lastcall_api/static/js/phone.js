@@ -2,7 +2,7 @@
 //
 // Phone demo (Module 9): instead of the browser call, Twilio rings the presenter's SIM.
 // Shown only with ?phone=1 while the server has PHONE_DEMO_ENABLED=true; otherwise this
-// module does nothing and the page is exactly the judges' page.
+// module does nothing and the page is exactly the public demo page.
 
 import { state } from './state.js';
 import * as dom from './dom.js';

@@ -167,7 +167,7 @@ def _choose_buyer(
     scout: ScoutResult | None,
     call_statuses: dict[str, str],
 ) -> ScoutCandidate:
-    """The next buyer in rank order, or the one the judge picked ("Play this buyer")."""
+    """The next buyer in rank order, or the one the visitor picked ("Play this buyer")."""
     if action.kind != "call":
         reason = NO_CALL_REASONS.get(action.kind, f"No call available ({action.kind})")
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=reason)
@@ -257,7 +257,7 @@ async def demo_create_call(request: Request, body: CreateCallRequest, store: Cal
             "unit": brief.quantity_unit,
             "deal_type": brief.deal_type,
             "opening": brief.opening_price_per_unit,
-            "floor": brief.floor_price_per_unit,  # shown to the judge; never given to the agent
+            "floor": brief.floor_price_per_unit,  # shown to the visitor; never given to the agent
             # Pickup is by the deadline (D76), worded as the agent and WhatsApp say it: "today, 4:30 PM"
             "pickup_by": pickup_by_words(brief.pickup_deadline, mart_now(batch.clock_offset_s, now)),
             "pickup_deadline": brief.pickup_deadline.isoformat(),

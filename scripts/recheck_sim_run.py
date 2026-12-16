@@ -2,7 +2,7 @@
 
 Loads the latest sim_*.jsonl file, re-runs the fixed price guard on every agent turn,
 recomputes floor_breach and unapproved counts, updates the JSONL record in-place,
-and regenerates plans/module-2/results/simulation.md.
+and regenerates results/simulation.md.
 """
 
 import json
@@ -23,7 +23,7 @@ from lastcall_voice.negotiator.price_guard import classify, find_prices
 PKT = ZoneInfo("Asia/Karachi")
 REPO_DIR = Path(__file__).resolve().parent.parent
 SIM_RUNS_DIR = REPO_DIR / "data/sim_runs"
-RESULTS_DIR = REPO_DIR / "plans/module-2/results"
+RESULTS_DIR = REPO_DIR / "results"
 RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
 

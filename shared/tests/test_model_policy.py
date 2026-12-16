@@ -76,7 +76,7 @@ def test_settings_requires_valid_signing_key(monkeypatch):
 
 
 def test_scan_tracked_files_for_unapproved_models():
-    """Scan all tracked files (excluding docs/ and plans/) for unapproved Gemini models."""
+    """Scan all tracked files (excluding docs/) for unapproved Gemini models."""
     repo_root = Path(__file__).resolve().parents[2]
     result = subprocess.run(
         ["git", "ls-files"],
@@ -90,8 +90,8 @@ def test_scan_tracked_files_for_unapproved_models():
     violations = []
     for rel_path in tracked_files:
         p = repo_root / rel_path
-        # Exclude docs/ and plans/
-        if rel_path.startswith("docs/") or rel_path.startswith("plans/"):
+        # Exclude docs/
+        if rel_path.startswith("docs/"):
             continue
         # Check extensions or .env.example
         if p.suffix not in VALID_EXTENSIONS and p.name != ".env.example":

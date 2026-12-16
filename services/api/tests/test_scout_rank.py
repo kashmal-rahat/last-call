@@ -342,7 +342,7 @@ def test_max_fit_candidates_cap_and_not_screened():
 
 
 def test_rank_worked_example():
-    """Worked example from plan.md line 317.
+    """A worked example of the ranking order (D50).
 
     A juice shop 0.8 km, likely, closed (False)
     B bakery 3 km, possible, open (True)

@@ -410,7 +410,7 @@ def test_prompt_template_v1_24_male_voice_consistency():
     # 1.14: the laugh is an instruction, not a spoken "Haha"; "jaane dein" (aap), no "yaar" in the lowball line
     assert '"Arey jaane dein, itna to humein bhi wara nahi khaata."' in male_voice
     assert "Haha" not in male_voice and "jaane do yaar" not in male_voice
-    # 1.15: Urdu is the product; English only for a buyer speaking English sentences (a judge)
+    # 1.15: Urdu is the product; English only for a buyer speaking English sentences (e.g. a visitor)
     assert "Language: you call local vendors in Urdu, so open in Urdu." in male_voice
     # 1.17: once in English, every later turn stays English, the pitch included (a live call fell back to Urdu)
     assert "switch to English and stay in English for the rest of the call: every later turn" in male_voice
@@ -665,7 +665,7 @@ def test_input_audio_transcription_vocabulary_h5():
 
     cfg_default = build_input_transcription_config()
     assert "Sindhri" not in cfg_default.custom_vocabulary
-    assert cfg_default.language_codes == ["ur", "en"]  # Urdu, and English for judges (D78)
+    assert cfg_default.language_codes == ["ur", "en"]  # Urdu, and English for visitors (D78)
     assert cfg_default.language_hints is None  # the deprecated field is no longer used
 
     cfg_sindhri = build_input_transcription_config(item_words=["Sindhri", "Mangoes"])

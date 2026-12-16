@@ -174,7 +174,7 @@ test('without a hang-up, a busy line is retried', async (t) => {
   assert.equal(log.sockets.length, 1);
 });
 
-// A problem with the access code is shown at the code field, where the judge fixes it
+// A problem with the access code is shown at the code field, where the visitor fixes it
 test('a refused access code is shown at the code field, and the call does not start', async () => {
   reset();
   globalThis.fetch = async (url) => {

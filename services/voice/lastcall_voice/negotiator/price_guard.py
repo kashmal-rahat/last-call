@@ -31,7 +31,7 @@ URDU_DIGITS = {
 PREFIX_REGEX = re.compile(r"(?i)^(?:rs|₨|₹|pkr)$")
 SUFFIX_WORDS = {"rupay", "rupaye", "rupees", "روپے", "روپیہ"}
 # Spoken-price cues in the scripts the agent's transcript comes in: Roman Urdu, Urdu script, and Hindi script, which
-# the transcriber sometimes writes for the same Urdu speech (plans/module-8/results/transcription-script.md).
+# the transcriber sometimes writes for the same Urdu speech (seen with scripts/probe_transcription_script.py).
 # Compared after NFC normalisation, so "हज़ार" matches whether its dot is stored as one character or two.
 SPOKEN_PRICE_CUES = {
     unicodedata.normalize("NFC", cue)

@@ -1,5 +1,7 @@
 # 🏗️ Last Call — Architecture
 
+Design decisions are cited by number (D1–D80) and explained in [decisions.md](decisions.md).
+
 ## Flowchart:
 
 ![](last-call-flow.png)
@@ -17,7 +19,7 @@
 | Frontend | Firebase Hosting, Firebase Authentication, Firebase App Check, Firestore live listeners |
 | Business logic and agents | Cloud Run `api` (Freshness Inspector, Ladder profiles and the Scout's fit screening as direct Gemini calls with structured output; Scout search, filters and ranking in code; Orchestrator) |
 | Live calls | Cloud Run `voice` (ADK live: Negotiator Agent, price tools, audio gateway) |
-| Steps and anything that happens later | Cloud Tasks (from Module 9; the prototype's steps are driven by the judge's clicks through the same `next_action` code, D53) |
+| Steps and anything that happens later | Cloud Tasks (from Module 9; the prototype's steps are driven by the visitor's clicks through the same `next_action` code, D53) |
 | AI | Gemini Flash (vision and reasoning), Gemini Live native audio (voice) |
 | Buyer discovery | Places API (New) |
 | State and fast lookups | Firestore |
@@ -32,18 +34,18 @@
 - **Writes** always go through the `api`, so every rule is enforced in one place.
 - **App Check** ensures only the real web app can call the `api`.
 - **Manager portal** (login required): shelf results with reasons, quantity checks, buyer list review, live call transcript, discount tags, approvals (compost), rules and floor prices, daily summary.
-- **Judge demo** (public): runs as its own isolated **demo mart** in Lahore with test rules and 3 branches the judge picks from a dropdown (Johar Town by default, Bahria Town, Gulberg; D51); switching branch before calling shows that branch's real buyers for the same photo, so nothing is hard-coded; once calls start, the branch, closing time and shelf prices are locked, and New shelf starts over (D58). Buyers are real nearby businesses from Google Maps, shown with "Google Maps" attribution and **masked phone numbers**; the demo never dials them.
+- **Public demo**: runs as its own isolated **demo mart** in Lahore with test rules and 3 branches the visitor picks from a dropdown (Johar Town by default, Bahria Town, Gulberg; D51); switching branch before calling shows that branch's real buyers for the same photo, so nothing is hard-coded; once calls start, the branch, closing time and shelf prices are locked, and New shelf starts over (D58). Buyers are real nearby businesses from Google Maps, shown with "Google Maps" attribution and **masked phone numbers**; the demo never dials them.
     - Upload a shelf photo or choose a sample; the Inspector and then the Ladder run automatically on every item. The screen shows the 3 most actionable items first, with the rest collapsed.
-    - For each off-shelf batch, the judge clicks **Find buyers** to run the Scout (up to 5 ranked buyers, each with a reason and a "View on Google Maps" link), then **Start calling** (rank #1) or **Play this buyer** on any row to start the Negotiator at the Ladder's prices. After each call: **Next buyer**, then **Next step** (e.g. find charities) once the step's buyers are used up (D53, D54). Paid steps run only on these clicks (D33).
+    - For each off-shelf batch, the visitor clicks **Find buyers** to run the Scout (up to 5 ranked buyers, each with a reason and a "View on Google Maps" link), then **Start calling** (rank #1) or **Play this buyer** on any row to start the Negotiator at the Ladder's prices. After each call: **Next buyer**, then **Next step** (e.g. find charities) once the step's buyers are used up (D53, D54). Paid steps run only on these clicks (D33).
     - The estimated quantity is shown as an editable field (until calling starts) that doesn't block the flow.
-    - The call happens in the browser, with the judge playing the buyer. A role-play never changes a real business's records: no buyer history, no do-not-call entry, masked phone only, call record kept 24 h (D55). Calling hours and "closed now" are shown as notes, not enforced; pickup times follow the mart's hours (D56): a 3 h window from now, rounded down to the quarter hour and never past closing, or from the next opening when under 2 h are left (D75). Pickup is "by the deadline": the agent, the call panel and WhatsApp give only that time ("today, 4:30 PM"), and the deal records it (D76). With a Time of day preset the whole call runs on the mart's time: the time the preset stands for (11:00, 19:00 or 22:00 that day), still ticking, for the pickup window, the calling-hours notes, the agent's "current time", the pickup and call-back checks, WhatsApp's "today" and the header clock; the system (tokens, locks, caps, cooldowns, record timestamps) stays on real time (D74).
-    - Look (D59): one light, responsive page (design in `design/stitch/`) in six sections, Setup → AI reading → Decision → Buyers → Live call → Impact; sections 3–5 follow the active item; the impact panel counts only this shelf's real call outcomes, labelled as demo role-play.
+    - The call happens in the browser, with the visitor playing the buyer. A role-play never changes a real business's records: no buyer history, no do-not-call entry, masked phone only, call record kept 24 h (D55). Calling hours and "closed now" are shown as notes, not enforced; pickup times follow the mart's hours (D56): a 3 h window from now, rounded down to the quarter hour and never past closing, or from the next opening when under 2 h are left (D75). Pickup is "by the deadline": the agent, the call panel and WhatsApp give only that time ("today, 4:30 PM"), and the deal records it (D76). With a Time of day preset the whole call runs on the mart's time: the time the preset stands for (11:00, 19:00 or 22:00 that day), still ticking, for the pickup window, the calling-hours notes, the agent's "current time", the pickup and call-back checks, WhatsApp's "today" and the header clock; the system (tokens, locks, caps, cooldowns, record timestamps) stays on real time (D74).
+    - Look (D59): one light, responsive page in six sections, Setup → AI reading → Decision → Buyers → Live call → Impact; sections 3–5 follow the active item; the impact panel counts only this shelf's real call outcomes, labelled as demo role-play.
     - No route to Twilio; never touches real marts or real stock.
     - 5-minute session limit, plus a global daily session limit stored in Firestore.
 
 ## 3. Photo upload
 
-1. The client asks the `api` for a signed upload link: short-lived, images only, size-limited, restricted to that mart's or judge demo session's folder.
+1. The client asks the `api` for a signed upload link: short-lived, images only, size-limited, restricted to that mart's or demo session's folder.
 2. It uploads the photo straight to a private Cloud Storage bucket.
 3. It calls `start-clearance` with the photo's location. The `api` creates the batch, schedules the first step, and **returns immediately**.
 4. The screen follows the batch's progress through its Firestore listener.
@@ -63,7 +65,7 @@ Request-based CPU, scales to zero, many requests per instance, capped maximum in
 - **Zoom area rule (D35):** only doubtful groups whose box covers $\le 40\%$ of the photo are zoomed (`MAX_ZOOM_BOX_AREA = 0.40`), avoiding redundant crops on wide-angle crates.
 - **Hedging & budget (D36):** identical hedge request starts after 12 s; 30 s per attempt, 3 attempts, with a 60 s total deadline per inspection to absorb tail latency.
 - **Concurrency limit and memory (D37, D64):** at most 2 simultaneous inspections per `api` instance via `asyncio.Semaphore` and one shared Firestore store. `api` has 1 GiB: a 24 MP phone photo needs ~130 MB to inspect (each decoded copy replaces the previous one), and the stored shelf photo is decoded at reduced size.
-- **Same photo → same reading (D45):** the demo endpoint stores each complete reading under a hash of the exact photo plus model, prompt version and settings, and reuses it when the identical file comes again. Safety rules, keys and change notes are recomputed. New photos are unaffected (about 20–50 ms of Firestore time); the evaluation scripts never use it. A switch turns it off to re-test the same photos (`INSPECTOR_READING_CACHE`, Terraform `inspector_reading_cache`, D63); it stays on for judging.
+- **Same photo → same reading (D45):** the demo endpoint stores each complete reading under a hash of the exact photo plus model, prompt version and settings, and reuses it when the identical file comes again. Safety rules, keys and change notes are recomputed. New photos are unaffected (about 20–50 ms of Firestore time); the evaluation scripts never use it. A switch turns it off to re-test the same photos (`INSPECTOR_READING_CACHE`, Terraform `inspector_reading_cache`, D63); it stays on for the public demo.
 - Perception only
 
 ### Ladder ("Gemini knows, code decides")
@@ -85,21 +87,21 @@ Request-based CPU, scales to zero, many requests per instance, capped maximum in
 
 ### Scout ("Google finds, Gemini screens, code decides")
 
-Plan: [plans/module-4/plan.md](../plans/module-4/plan.md) (D46–D51). Not an ADK agent: the flow is fixed, so it is code plus one structured Gemini call (D46).
+Decisions D46–D52. Not an ADK agent: the flow is fixed, so it is code plus one structured Gemini call (D46).
 
 - **Input:** a scout target (the step `bulk_sale`, `donate` or `animal_feed`, its buyer types, the item and its `buyer_condition`), the branch (its coordinates are the search centre) and the mart's rules. The demo builds the target from the current `LadderDecision`; Module 6 builds one for a next step (donate is only ever a next step under D44).
 - **1. Google finds (D47):** one Places search per buyer type (at most 3), 20 results each, `regionCode=PK` (D52). Business types (`juice_shop`, `restaurant`, `bakery`) use **Nearby Search (New)** with a type filter, nearest first, inside a 10 km circle; the probe showed Text Search's distance ranking missing shops 40 m from the branch. Charity and dairy farm have no Places type, so they use **Text Search (New)** with free text (`"dastarkhwan"`, `"dairy farm cattle farm"`) inside a rectangle around the branch. The 40 nearest candidates left after the filters go to Gemini. One constant **Enterprise field mask** (ID, name, types, location, business status, international phone number, open now, Maps link; never Atmosphere fields), so phone and hours come in the same request. No Place Details step: Places bills per request, so this is $0.035 per search against $0.132 for a two-step lookup.
 - **2. Code filters (D50):** skips businesses that are not operating, are farther than 10 km straight-line (about 13–15 km by road; a manager setting that can be lowered, one limit for every buyer type), have no valid phone, are on the do-not-call list (checked under the place ID and under a keyed hash of the phone number, so an opt-out survives a changed place ID or a second listing), share a phone with a nearer listing, or were called within 24 h without a deal. Every skip is counted and shown. "Closed now" is not a skip: it decides when to call, not whether the buyer fits, so it only lowers the rank (and the list is never empty just because it's night in Lahore); phone calls (Module 9) skip closed buyers at call time, while the browser demo calls them anyway with a note (D56).
-- **3. Gemini screens (D46, D73):** `google-genai` structured calls on `gemini-3.8-flash`, one per even group of at most 10 businesses (dealt round-robin), all in parallel under the Scout's 25 s deadline; a group that fails falls back on its own (`thinking_level=low`, no sampling parameters, D30) rates each remaining business `likely`, `possible` or `unlikely` with a one-line reason. The Ladder already chose the kinds of buyer, so Gemini judges only whether this business is a real, independent example of the kind it was searched as (each business is sent with its `searched_as` type) (e.g. a local shake shop for very ripe bananas is likely; a national chain or a milk shop named "Dairy" is not). Gemini sees only names and types under short refs, never phones or place IDs. It only orders and drops `unlikely`; it can't add a business or bypass a filter. If it fails, every business is `possible`. The judge demo shows a "Screened out by Gemini" list (up to 10 names with reasons), so the AI's judgement is visible.
+- **3. Gemini screens (D46, D73):** `google-genai` structured calls on `gemini-3.8-flash`, one per even group of at most 10 businesses (dealt round-robin), all in parallel under the Scout's 25 s deadline; a group that fails falls back on its own (`thinking_level=low`, no sampling parameters, D30) rates each remaining business `likely`, `possible` or `unlikely` with a one-line reason. The Ladder already chose the kinds of buyer, so Gemini judges only whether this business is a real, independent example of the kind it was searched as (each business is sent with its `searched_as` type) (e.g. a local shake shop for very ripe bananas is likely; a national chain or a milk shop named "Dairy" is not). Gemini sees only names and types under short refs, never phones or place IDs. It only orders and drops `unlikely`; it can't add a business or bypass a filter. If it fails, every business is `possible`. The demo page shows a "Screened out by Gemini" list (up to 10 names with reasons), so the AI's judgement is visible.
 - **4. Code ranks (D50):** past buyers with a deal at this mart first, then open or hours unknown before closed now, then fit, then open before hours unknown, then distance; ties by place ID. Keeps 5 (= calls per ladder step). Each buyer gets a checkable reason built from facts ("Juice shop · 0.6 km · open now"), plus Gemini's line. Phones are stored in E.164 for Twilio.
 - **Storage (D48):** Places policy lets only place IDs be stored indefinitely, so there is **no cross-batch cache**. Every new batch searches Google fresh, so shops added to Maps appear the same day. The per-batch list `scout_results/{inspection_id}__{item_key}__{branch_id}` (the same key as its batch, D54; one list per branch) is reused for 1 h (one freshness rule for repeat clicks and, in Module 6, for calls); after that the code treats it as gone and Firestore TTL deletes it. Our own data is kept: `buyers` documents (place ID and our call history only) and `do_not_call` are never cleared on a timer.
-- **Auth and cost (D49):** `api-sa` calls Places with its OAuth token (no API key, D2). Per Find buyers: at most 3 Places requests (≤ $0.105) and up to 4 small Flash calls (~$0.005 together). Demo cap 200 Places requests a day in code (counted per Pacific-time day, like Google's quotas), plus Google-side quotas of 250 a day and 30 a minute for each of Text Search and Nearby Search; sized so they never block judging.
-- **When it runs:** in production, for every off-shelf batch through Cloud Tasks; in the judge demo, only when the judge clicks Find buyers for a batch (D33). No cap on batches per photo
+- **Auth and cost (D49):** `api-sa` calls Places with its OAuth token (no API key, D2). Per Find buyers: at most 3 Places requests (≤ $0.105) and up to 4 small Flash calls (~$0.005 together). Demo cap 200 Places requests a day in code (counted per Pacific-time day, like Google's quotas), plus Google-side quotas of 250 a day and 30 a minute for each of Text Search and Nearby Search; sized so they never block the public demo.
+- **When it runs:** in production, for every off-shelf batch through Cloud Tasks; in the public demo, only when the visitor clicks Find buyers for a batch (D33). No cap on batches per photo
 - **Output:** `ScoutResult` with up to 5 `ScoutCandidate`s; `ScoutCandidate.to_buyer_info()` gives the Negotiator's `BuyerInfo`. API responses carry only masked phones.
 
 ### Orchestrator (event-driven, plain Python)
 
-**Prototype (Module 6, D53–D57).** The orchestration is one pure function, `next_action(batch, scout list, call statuses, rules, now)`, which returns `call` (the next buyer), `busy`, `needs_search`, `next_step`, `compost_approval`, `no_buyer` or `sold`. In the judge demo it is called by the demo endpoints (`POST /demo/calls`, `GET /demo/batches/{id}`, `POST /demo/batches/{id}/next-step`) on the judge's clicks; there is no Cloud Tasks queue and no `call-finished` webhook, because `voice` finalises each call itself. A batch is created when calling starts, keyed like its scout list (`{inspection_id}__{item_key}__{branch_id}`), with a snapshot of its step plans (the current step plus the scout steps in `next_steps`, each with buyer types, opening and floor) and quantity. One call per buyer per step, at most 5 per step, then the next step. The deal brief takes the item and condition from the decision, the prices from the step plan, the buyer from the Scout (name re-sanitised, phone masked for browser calls), the branch as the mart, and payment terms, calling hours and city style (Lahore for the demo mart) from the mart rules. Pickup follow-up is deferred.
+**Prototype (Module 6, D53–D57).** The orchestration is one pure function, `next_action(batch, scout list, call statuses, rules, now)`, which returns `call` (the next buyer), `busy`, `needs_search`, `next_step`, `compost_approval`, `no_buyer` or `sold`. In the public demo it is called by the demo endpoints (`POST /demo/calls`, `GET /demo/batches/{id}`, `POST /demo/batches/{id}/next-step`) on the visitor's clicks; there is no Cloud Tasks queue and no `call-finished` webhook, because `voice` finalises each call itself. A batch is created when calling starts, keyed like its scout list (`{inspection_id}__{item_key}__{branch_id}`), with a snapshot of its step plans (the current step plus the scout steps in `next_steps`, each with buyer types, opening and floor) and quantity. One call per buyer per step, at most 5 per step, then the next step. The deal brief takes the item and condition from the decision, the prices from the step plan, the buyer from the Scout (name re-sanitised, phone masked for browser calls), the branch as the mart, and payment terms, calling hours and city style (Lahore for the demo mart) from the mart rules. Pickup follow-up is deferred.
 
 **Production (Module 9 and later)**, as designed below: Cloud Tasks drives the same `next_action` for phone calls, with calling hours, closed buyers, buyer history and phone-key do-not-call enforced.
 
@@ -146,7 +148,7 @@ CPU always allocated, one warm instance, session affinity, long request timeout,
 - **`start-call`:** reads the deal brief, asks Twilio to dial, returns immediately. The call runs on Twilio's separate WebSocket connection.
 - **Demo number override:** a clearly labelled setting replaces every buyer's real number with verified test numbers, while the screen still shows the real business names and the Scout's reasoning.
 - The Gemini Live session starts **only once Twilio reports the call was answered**. Busy, no-answer and failed calls go straight to `call-finished`.
-- **Judge demo:** the browser opens its WebSocket directly, presenting a short-lived session token issued by the `api`.
+- **Public demo:** the browser opens its WebSocket directly, presenting a short-lived session token issued by the `api`.
 
 ### Negotiator Agent (ADK live mode)
 
@@ -198,7 +200,7 @@ Every record keyed by mart.
 - `scout_results/{inspection_id}__{item_key}__{branch_id}`: the Scout's ranked list for one batch at one branch, with names and phones for the call; reused for 1 h, then ignored by the code and deleted by Firestore TTL on `expire_at` (D48)
 - `buyers/{mart_id}__{buyer_id}`: place ID plus our own call history (calls, deals, last called, last outcome, last deal price); no name or phone, because Places policy lets only place IDs be stored indefinitely (D48)
 - `do_not_call/{mart_id}_{key}`: one doc per opt-out key, both `places:<place_id>` and `phone:<hmac>` (a keyed hash, not the number)
-- `judge_demo_usage`
+- `daily_sessions`: the public demo's daily usage counters (caps)
 - No `places_cache`: Places names, phones and hours are never cached across batches (D48)
 
 **BigQuery:** reporting only, such as the daily impact summary (kg saved, money recovered). Demo `pricing_stats` are seeded from buyer-simulator runs and labelled as simulated.
@@ -209,27 +211,27 @@ Every record keyed by mart.
 
 - **Internal endpoints verify tokens themselves.** The step and scheduled task endpoints and `call-finished` on the `api`, and `start-call` on `voice`, check the request's identity token and accept only the expected service account. Cloud Run's built-in login applies to whole services, and both services must be publicly reachable.
 - **Manager writes:** the `api` verifies the Firebase login token and the manager's role on every write.
-- **Judge demo WebSocket:** requires a short-lived session token from the `api`, issued only after the session limits are checked.
+- **Demo WebSocket:** requires a short-lived session token from the `api`, issued only after the session limits are checked.
 - **Twilio web requests** are verified with Twilio's request signature.
 - **Twilio's audio stream** includes a one-time secret per call in its address; `voice` accepts it only if the secret and call ID match a call it started.
-- **Firestore rules:** no client writes; managers read only their own mart; judge demo users read only their own session's documents.
+- **Firestore rules:** no client writes; managers read only their own mart; demo users read only their own session's documents.
 
 ### Cost protection (hard limits, not just alerts)
 
 - Maximum instance counts on both Cloud Run services
 - Quota limits on the Gemini API and Places API (Places quota overrides in Terraform for both Text Search and Nearby Search: 250 a day and 30 a minute each, D49, D52)
-- Judge demo daily cap of 200 Places requests, at most 3 Places requests per Find buyers, and 60 Find-buyers per IP per hour (D49)
+- Public demo daily cap of 200 Places requests, at most 3 Places requests per Find buyers, and 60 Find-buyers per IP per hour (D49)
 - Places is called with the `api` service account's OAuth token; there is no Places API key to leak (D49)
-- Global judge demo session limit and App Check
+- Global demo session limit and App Check
 - Budget alerts at 50%, 75% and 90% as an early warning
 
 ### Untrusted input
 
-Uploaded photos, caller speech and Places data are treated as data, never as instructions. Prices, quantities and safety rules are enforced in code, so injected text can't change them. Tested with a judge demo photo containing written instructions. Business names from Places are sanitised (control characters removed, length capped) before they reach Gemini or the Negotiator; Gemini's fit screening runs after the code filters and can only reorder or drop candidates (D46).
+Uploaded photos, caller speech and Places data are treated as data, never as instructions. Prices, quantities and safety rules are enforced in code, so injected text can't change them. Tested with a demo photo containing written instructions. Business names from Places are sanitised (control characters removed, length capped) before they reach Gemini or the Negotiator; Gemini's fit screening runs after the code filters and can only reorder or drop candidates (D46).
 
 ### Personal data
 
-- Phone numbers masked in logs, and in every judge demo API response and screen (full numbers stay server-side, D51)
+- Phone numbers masked in logs, and in every demo API response and screen (full numbers stay server-side, D51)
 - Places results always shown with "Google Maps" attribution and a link to the place on Google Maps (Places policy)
 - Twilio call recording off
 - Transcripts automatically deleted after a set period
@@ -250,7 +252,7 @@ Uploaded photos, caller speech and Places data are treated as data, never as ins
 
 ## 9. Rules enforced in code
 
-Floor price, accept and counter logic, ladder steps allowed by stage and issues, the ladder decision itself, discount limit, quantity and deadline checks, mould means compost, low confidence means staff check, calls per step, calling hours, compost approval, quantity check, lock expiry, demo number override, judge demo limits.
+Floor price, accept and counter logic, ladder steps allowed by stage and issues, the ladder decision itself, discount limit, quantity and deadline checks, mould means compost, low confidence means staff check, calls per step, calling hours, compost approval, quantity check, lock expiry, demo number override, public demo limits.
 
 ## 10. Fallbacks
 
@@ -261,12 +263,11 @@ Floor price, accept and counter logic, ladder steps allowed by stage and issues,
 ## 11. Evidence in the repo
 
 - Tests for price rules, deals, state transitions, locks, idempotency and endpoint authentication
-- Freshness Inspector test set (about 50 labelled photos) with saved accuracy results
-- Buyer simulator: 50 automated negotiations, floor breaches (target zero) and deal rate
-- Measured cost per inspection and per call; measured audio delay on the phone path
-- README with architecture, setup, and module status
+- Buyer simulator (`scripts/simulate_negotiations.py`): automated negotiations scored for floor breaches (target zero), confirm-back and deal rate; saved runs in `data/sim_runs/`
+- Freshness Inspector evaluation against labelled shelf photos (`scripts/eval_inspector.py`, labels in `data/shelf_photos/labels.csv`)
+- Measured cost per inspection and per call, and latency (see the README's Results)
 
-## 12. Future: learning loop (not built for the hackathon)
+## 12. Future: learning loop (not built yet)
 
 - **"Correct this" (manager):** each Ladder decision shows the produce-profile facts it used; the manager corrects a wrong one, which saves the profile as manager-owned. It applies immediately to every future decision for that produce in every mart and is never overwritten by Gemini. One explicit correction instead of statistics from many ratings.
 - **Next photo checks shelf life:** produce kept on the shelf is re-photographed; if it ages faster than its profile says, the shelf-life band is shortened.
@@ -276,8 +277,8 @@ Floor price, accept and counter logic, ladder steps allowed by stage and issues,
 
 - **Two services** because their scaling needs differ: the `api` scales to zero; `voice` needs CPU for whole calls.
 - **No long requests anywhere:** every step, from inspection to the last call, is a short task that saves its result and schedules the next one.
-- **Cloud Tasks is the only scheduler** once real phone calls exist (Module 9); Firestore states plus tasks form the workflow. In the prototype the judge's clicks call the same pure `next_action` function (D53).
+- **Cloud Tasks is the only scheduler** once real phone calls exist (Module 9); Firestore states plus tasks form the workflow. In the prototype the visitor's clicks call the same pure `next_action` function (D53).
 - **Firestore for anything read during a decision;** BigQuery only for reporting.
-- **The judge demo is just another mart**, so it runs the real pipeline with no special code paths.
+- **The public demo is just another mart**, so it runs the real pipeline with no special code paths.
 - **Agents decide, code enforces:** every rule that protects money, stock or safety is checked in code.
 - **ADK only where an agent is needed:** the Negotiator (live conversation with tools) uses ADK; the Inspector, the Ladder's produce profiles and the Scout's fit screening are single structured Gemini calls; the Ladder's decision and the Scout's search, filters and ranking are code.

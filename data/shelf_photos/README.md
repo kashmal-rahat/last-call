@@ -1,6 +1,6 @@
 # Shelf Photos & Evaluation Dataset Guide
 
-This directory holds produce shelf photos and ground-truth annotations used for evaluating Module 1 (Freshness Inspector).
+This directory holds produce shelf photos and ground-truth annotations used for evaluating the Freshness Inspector.
 
 ## Git Ignore & Storage Policy
 - **Photos are ignored in Git**: All image files (`*.jpg`, `*.jpeg`, `*.png`, `*.heic`, `*.HEIC`) are ignored via `.gitignore` to keep repository size lean.
@@ -15,7 +15,7 @@ done
 ```
 
 ## Freshness Stages
-Ground-truth stages are defined by visual decay characteristics. Refer directly to the stage rubric in **[Appendix A of plans/module-1/plan.md](../../plans/module-1/plan.md)**:
+Ground-truth stages are defined by visual decay characteristics, as in the Inspector's prompt ([`system_prompt.md`](../../services/api/lastcall_api/inspector/system_prompt.md)):
 - `fresh`: Firm, bright, sound, no decay.
 - `ripening`: Mature, slight softening or color change, peak eating condition.
 - `overripe`: Very soft, heavily spotted, wrinkled, still safe for rapid consumption/cooking.

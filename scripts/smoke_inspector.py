@@ -4,7 +4,7 @@
 Runs 6 smoke photos through inspect_photo, tests single pass and zoom pass,
 saves bounding box overlays to data/probe/inspector_boxes_<n>.jpg,
 and close-up crops to data/probe/inspector_crop_<n>_<i>.jpg.
-Writes smoke verification results to plans/module-1/results/smoke.md.
+Writes smoke verification results to results/smoke.md.
 """
 
 import argparse
@@ -203,7 +203,7 @@ async def run_smoke(photo_paths: list[Path], zoom: bool = False, thinking: str =
 
 
 def write_smoke_markdown(results: list[dict], zoom: bool, thinking: str = "medium"):
-    results_dir = REPO_DIR / "plans/module-1/results"
+    results_dir = REPO_DIR / "results"
     results_dir.mkdir(parents=True, exist_ok=True)
     report_path = results_dir / "smoke.md"
 

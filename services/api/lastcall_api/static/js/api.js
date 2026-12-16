@@ -1,6 +1,6 @@
 // services/api/lastcall_api/static/js/api.js
 //
-// One way to call the api: the judge's access code on every request, JSON bodies,
+// One way to call the api: the visitor's access code on every request, JSON bodies,
 // and the server's own explanation (FastAPI `detail`) when a request is refused.
 
 import * as dom from './dom.js';
@@ -12,8 +12,8 @@ export function accessCode() {
 
 const HEADER_CLEARANCE_PX = 80;  // the sticky header and the gap under it (sections' scroll-margin-top)
 
-export const ACCESS_CODE_MISSING = 'Enter the access code. You’ll find it in our submission deck.';
-export const ACCESS_CODE_REFUSED = "This access code isn't right. You'll find it in our submission deck.";
+export const ACCESS_CODE_MISSING = 'Enter the access code. To get one, open an issue on the project’s GitHub repo.';
+export const ACCESS_CODE_REFUSED = "This access code isn't right. To get one, open an issue on the project's GitHub repo.";
 
 // A problem with the code is shown at the code field, where it is fixed, not by the button that was
 // clicked (which may be a screen away): the field turns red with the reason under it, comes into view
@@ -43,7 +43,7 @@ export function clearAccessCodeError() {
   dom.accessCodeError.textContent = '';
 }
 
-// The access code, or null after asking the judge to enter it.
+// The access code, or null after asking the visitor to enter it.
 export function requireAccessCode() {
   const code = accessCode();
   if (!code) {

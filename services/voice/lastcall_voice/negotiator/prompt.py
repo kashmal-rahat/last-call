@@ -89,7 +89,7 @@ def unit_words(unit: str) -> str:
 
 
 def unit_words_en(unit: str) -> str:
-    """The unit for an English-speaking buyer (a judge testing the call): "kilo" or "dozen"."""
+    """The unit for an English-speaking buyer (e.g. a visitor testing the call): "kilo" or "dozen"."""
     return "kilo" if unit == "kg" else "dozen"
 
 

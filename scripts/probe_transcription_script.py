@@ -1,6 +1,6 @@
 """Which script does Gemini Live write Urdu speech in, per transcription language setting? (round 57)
 
-The page shows the call transcript to judges, and the spoken-price safety net (`price_guard`) reads the agent's
+The page shows the call transcript to visitors, and the spoken-price safety net (`price_guard`) reads the agent's
 transcript for price cues in Roman Urdu or Urdu script ("rupay" / "روپے"). The agent's transcription has no language
 set (Module 2), and once came out in Hindi script. This probe measures, on the same model, voice and ADK path as real
 calls:
@@ -12,7 +12,7 @@ calls:
    and the current top-level `language_codes`, to show the migration changes nothing.
 
 Run: uv run python scripts/probe_transcription_script.py [--runs 2]
-Writes plans/module-8/results/transcription-script.md. Costs a few cents of Live API use.
+Writes results/transcription-script.md. Costs a few cents of Live API use.
 """
 
 import argparse
@@ -42,7 +42,7 @@ from google.genai import types  # noqa: E402
 from lastcall_voice.negotiator.price_guard import has_spoken_price_cue  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
-RESULTS = REPO / "plans/module-8/results/transcription-script.md"
+RESULTS = REPO / "results/transcription-script.md"
 BUYER_WAV = REPO / "data/probe/urdu_offer.wav"
 
 # What the agent says on real calls: the pitch with a price, the confirmation, and the deadline line

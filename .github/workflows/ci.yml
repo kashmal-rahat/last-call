@@ -1,4 +1,4 @@
-# Lint and tests for the Python services, the shared package and the judge page.
+# Lint and tests for the Python services, the shared package and the demo page.
 # Checks only: deploys and Terraform changes stay manual (scripts/deploy.sh, terraform plan/apply).
 name: CI
 

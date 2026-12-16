@@ -1,6 +1,6 @@
 """Phone demo (Module 9, D61): ring the presenter's own SIM through Twilio for the demo video.
 
-Judges only ever get the browser call. Three locks keep it that way:
+Visitors only ever get the browser call. Three locks keep it that way:
 
 1. `Settings.PHONE_DEMO_ENABLED` (Terraform `phone_demo_enabled`, default false): every
    endpoint here answers 404 while it is off.

@@ -103,7 +103,7 @@ _UPLOAD_SLOTS = asyncio.Semaphore(2)
 
 
 async def keep_shelf_photo(photo_store: PhotoStore | None, store: CallStore, inspection_id: str, upload: bytes) -> None:
-    """Keeps the shelf photo for the agent (D62) without making the judge wait for the upload (D72).
+    """Keeps the shelf photo for the agent (D62) without making the visitor wait for the upload (D72).
 
     Makes the 1600 px JPEG now, while the request has the CPU, then uploads it and marks the inspection
     `photo_stored` in the background. Call it after the inspection is saved, so the mark always finds it.

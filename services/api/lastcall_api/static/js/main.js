@@ -24,7 +24,7 @@ import { initPhoneDemo } from './phone.js';
 // Setup Event Listeners
 
 // A trackpad keeps sending wheel events for a moment after a flick (momentum), even once the page is at the
-// top, and each one cancels a smooth scroll in progress: the page slides back up. So a scroll the judge asks
+// top, and each one cancels a smooth scroll in progress: the page slides back up. So a scroll the visitor asks
 // for while they are still arriving waits until none has come for 100 ms, and at most 1 s.
 const MOMENTUM_GAP_MS = 100;
 const MOMENTUM_MAX_WAIT_MS = 1000;
@@ -62,7 +62,7 @@ if (location.hash === '#inspectorSection') {
   history.replaceState(null, '', location.pathname + location.search);
 }
 
-// A refresh opens at the hero, not where the judge was: the reload clears the reading, buyers and calls,
+// A refresh opens at the hero, not where the visitor was: the reload clears the reading, buyers and calls,
 // so the old position would point into a page that no longer has what was there
 history.scrollRestoration = 'manual';
 

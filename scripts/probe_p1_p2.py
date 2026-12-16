@@ -7,7 +7,7 @@ Runs:
   B: "dastarkhwan"
 - P2: One Nearby Search diagnostic at Gulberg for juice_shop (radius 5,000m)
 
-Appends results to plans/module-4/results/probe.md (escaping any '|' characters).
+Appends results to results/places-probe.md (escaping any '|' characters).
 """
 
 import asyncio
@@ -159,7 +159,7 @@ async def main():
         nearest_dist = items_nearby[0]["distance_km"] if items_nearby else None
         print(f"     Nearest juice shop in Nearby Search: {nearest_dist} km (Text Search nearest was 4.42 km)")
 
-    # Format Markdown to append to probe.md
+    # Format Markdown to append to places-probe.md
     now_str = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
     lines = [
         "",
@@ -235,8 +235,9 @@ async def main():
     else:
         lines.append(f"- **Nearby Search Results**: None found within 5,000 m (or error: {err_nearby}).")
 
-    probe_path = REPO_DIR / "plans/module-4/results/probe.md"
-    existing_content = probe_path.read_text()
+    probe_path = REPO_DIR / "results/places-probe.md"
+    existing_content = probe_path.read_text() if probe_path.exists() else ""
+    probe_path.parent.mkdir(parents=True, exist_ok=True)
     # Also fix any unescaped '|' in the existing table (fix M2)
     # Particularly "Bismillah Fresh Juice & Dahi bhally | Johar Town Lahore"
     existing_fixed = existing_content.replace(

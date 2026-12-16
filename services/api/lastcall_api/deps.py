@@ -1,4 +1,4 @@
-"""Shared building blocks for the demo routers: store access, the judge access code,
+"""Shared building blocks for the demo routers: store access, the demo access code,
 per-IP and daily limits, and the lookups several endpoints repeat."""
 
 import asyncio
@@ -49,7 +49,7 @@ def verify_access_code(provided: str | None) -> bool:
 
 
 async def require_access_code(x_demo_access_code: str | None = Header(default=None)) -> None:
-    """Route dependency: every judge endpoint needs the demo access code (checked first)."""
+    """Route dependency: every demo endpoint needs the demo access code (checked first)."""
     if not verify_access_code(x_demo_access_code):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid access code")
 

@@ -28,7 +28,10 @@ data/inspector_runs/
 data/probe/*
 data/sim_runs/*
 
-# Kept on purpose despite the rules above: evidence cited in plans/module-2/results
-# (negotiation simulation runs, and the voice samples used to choose the agent's voice).
+# Reports written by the evaluation scripts
+/results/
+
+# Kept on purpose despite the rules above: the negotiation simulation runs behind the README's
+# results, and the voice samples used to choose the agent's voice.
 !data/sim_runs/*.jsonl
 !data/probe/*.wav
