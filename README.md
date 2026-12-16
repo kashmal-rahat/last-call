@@ -12,10 +12,10 @@ price, finds nearby buyers on Google Maps, and calls them in Urdu to negotiate a
 
 **Demo video (3 minutes):** https://youtu.be/Z1CFfsC7fr8
 
-**Live demo:** deployed on Cloud Run, where you play the buyer in a real voice conversation with the
-AI in the browser. It is behind an access code, so open an issue on this repo if you would like to
-try it. The services scale to zero when idle, so the first page load
-takes a few seconds.
+**Live demo:** [api-cujkm3kt5q-ew.a.run.app/demo](https://api-cujkm3kt5q-ew.a.run.app/demo), on Cloud
+Run, where you play the buyer in a real voice conversation with the AI in the browser. It is behind
+an access code, so open an issue on this repo if you would like to try it. The services scale to
+zero when idle, so the first page load takes a few seconds.
 
 ![Last Call flow](docs/last-call-flow.png)
 
